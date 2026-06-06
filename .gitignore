@@ -1,0 +1,11 @@
+
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+chroma_db/
+lexidraft.db
+data/edits/
+data/uploads/
+data/processed/
+temp_page_*

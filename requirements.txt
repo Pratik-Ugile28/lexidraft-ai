@@ -1,0 +1,17 @@
+
+fastapi
+uvicorn
+python-multipart
+streamlit
+chromadb
+sentence-transformers
+paddleocr
+paddlepaddle
+pymupdf
+pillow
+opencv-python
+numpy
+requests
+google-generativeai
+python-dotenv
+pytest
