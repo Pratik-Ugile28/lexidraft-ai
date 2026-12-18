@@ -9,3 +9,4 @@ data/edits/
 data/uploads/
 data/processed/
 temp_page_*
+.venv
