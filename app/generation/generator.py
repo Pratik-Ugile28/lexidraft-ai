@@ -11,7 +11,7 @@ logger = get_logger(__name__)
 load_dotenv()
 
 gemini_api_key = os.getenv("GEMINI_API_KEY")
-gemini_model = os.getenv("GEMINI_MODEL", "gemini-1.5")
+gemini_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 model = None
 
 def _ensure_model():
@@ -51,15 +51,25 @@ def _format_preferences(preferences):
 
 
 def _safe_parse_json(text):
+    cleaned = (text or "").strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+
     try:
-        return json.loads(text)
+        return json.loads(cleaned)
     except json.JSONDecodeError:
-        try:
-            cleaned = text.strip()
-            if cleaned.startswith("{") and cleaned.endswith("}"):
-                return json.loads(cleaned)
-        except Exception:
-            pass
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end > start:
+            try:
+                return json.loads(cleaned[start:end + 1])
+            except Exception:
+                pass
     return {
         "case_summary": text,
         "key_facts": None,

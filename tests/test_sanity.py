@@ -116,3 +116,75 @@ def test_save_edit_writes_jsonl_and_returns_data(tmp_path, monkeypatch):
     loaded = json.loads(lines[-1])
     assert loaded["edited"] == "Edited text"
     assert loaded["analysis"]["preferences"] == ["Use clear legal language"]
+
+
+def test_parse_ocr_page_result_supports_v3_and_legacy():
+    from app.ocr.extract_text import _parse_ocr_page_result
+
+    v3_lines, v3_scores = _parse_ocr_page_result({
+        "rec_texts": ["Line A", "Line B"],
+        "rec_scores": [0.95, 0.88],
+    })
+    assert v3_lines == ["Line A", "Line B"]
+    assert v3_scores == [0.95, 0.88]
+
+    legacy_lines, legacy_scores = _parse_ocr_page_result([
+        [[[0, 0], [10, 0], [10, 10], [0, 10]], ("Legacy Line", 0.91)]
+    ])
+    assert legacy_lines == ["Legacy Line"]
+    assert legacy_scores == [0.91]
+
+
+def test_parse_ocr_page_result_groups_table_rows_and_filters_low_conf():
+    from app.ocr.extract_text import _parse_ocr_page_result
+
+    lines, scores = _parse_ocr_page_result({
+        "rec_texts": ["DIGITAL COMMUNICATION", "304181", "WATERMARKNOISE", "B+"],
+        "rec_scores": [0.98, 0.99, 0.25, 0.96],
+        "rec_boxes": [
+            [120, 10, 320, 30],
+            [10, 12, 80, 32],
+            [50, 50, 200, 70],
+            [400, 11, 430, 31],
+        ],
+    })
+    assert lines == ["304181 | DIGITAL COMMUNICATION | B+"]
+    assert scores == [0.98, 0.99, 0.96]
+
+
+def test_clean_ocr_text_normalizes_and_drops_watermark_noise():
+    from app.processing.cleaner import clean_ocr_text
+
+    raw = (
+        "SEAT NO. :   T400230715\n"
+        "\n"
+        "TRIBALPHULEPUNEUNIVERSLEYSAVITRIBALPHULE\n"
+        "304181 |  DIGITAL   COMMUNICATION  | B+\n"
+    )
+    cleaned = clean_ocr_text(raw)
+    assert cleaned == (
+        "SEAT NO.: T400230715\n"
+        "304181 | DIGITAL COMMUNICATION | B+"
+    )
+
+
+def test_safe_parse_json_strips_markdown_fences():
+    fenced = '```json\n{"case_summary": "Fenced summary", "key_facts": ["A"]}\n```'
+    parsed = generator._safe_parse_json(fenced)
+    assert parsed["case_summary"] == "Fenced summary"
+    assert parsed["key_facts"] == ["A"]
+
+
+def test_retrieve_chunks_passes_where_filter_for_source_document(monkeypatch):
+    captured = {}
+
+    class DummyCollection:
+        def query(self, **kwargs):
+            captured.update(kwargs)
+            return {"documents": [[]], "metadatas": [[]], "distances": [[]]}
+
+    monkeypatch.setattr(retriever, "generate_embedding", lambda query: [0.0])
+    monkeypatch.setattr(retriever, "_get_collection", lambda: DummyCollection())
+
+    retriever.retrieve_chunks("summarize", source_document="photo2.jpeg")
+    assert captured["where"] == {"source_document": "photo2.jpeg"}

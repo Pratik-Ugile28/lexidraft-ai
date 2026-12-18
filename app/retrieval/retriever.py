@@ -20,15 +20,19 @@ def _distance_to_score(distance):
     return round(max(0.0, 1.0 - float(distance)), 3)
 
 
-def retrieve_chunks(query):
+def retrieve_chunks(query, source_document=None):
     embedding = generate_embedding(query)
 
     collection = _get_collection()
-    results = collection.query(
-        query_embeddings=[embedding],
-        n_results=TOP_K,
-        include=['documents', 'metadatas', 'distances']
-    )
+    query_kwargs = {
+        "query_embeddings": [embedding],
+        "n_results": TOP_K,
+        "include": ['documents', 'metadatas', 'distances'],
+    }
+    if source_document and source_document.strip():
+        query_kwargs["where"] = {"source_document": source_document.strip()}
+
+    results = collection.query(**query_kwargs)
 
     documents = results.get("documents", [[]])[0]
     metadatas = results.get("metadatas", [[]])[0]

@@ -7,14 +7,14 @@ logger = get_logger(__name__)
 router = APIRouter()
 
 @router.get("/retrieve")
-def retrieve(query: str):
+def retrieve(query: str, source_document: str | None = None):
     if not query or not query.strip():
         logger.warning("Empty retrieval query")
         raise HTTPException(status_code=400, detail="Query must not be empty.")
 
     try:
-        logger.info("Retrieving evidence for query: %s", query)
-        results = retrieve_chunks(query)
+        logger.info("Retrieving evidence for query: %s (doc=%s)", query, source_document)
+        results = retrieve_chunks(query, source_document=source_document)
         return {
             "query": query,
             "results": results

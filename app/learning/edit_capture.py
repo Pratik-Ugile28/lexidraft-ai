@@ -1,7 +1,7 @@
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from app.database.sqlite_db import insert_edit
 
 EDIT_LOG_PATH = "data/edits/edits.jsonl"
@@ -9,7 +9,7 @@ EDIT_LOG_PATH = "data/edits/edits.jsonl"
 os.makedirs("data/edits", exist_ok=True)
 
 def save_edit(original, edited, analysis=None):
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     data = {
         "original": original,
         "edited": edited,

@@ -8,14 +8,14 @@ logger = get_logger(__name__)
 router = APIRouter()
 
 @router.get("/generate")
-def generate(query: str):
+def generate(query: str, source_document: str | None = None):
     if not query or not query.strip():
         logger.warning("Empty generation query")
         raise HTTPException(status_code=400, detail="Query must not be empty.")
 
     try:
-        logger.info("Generating summary for query: %s", query)
-        evidence = retrieve_chunks(query)
+        logger.info("Generating summary for query: %s (doc=%s)", query, source_document)
+        evidence = retrieve_chunks(query, source_document=source_document)
         summary = generate_summary(query, evidence)
 
         return {
