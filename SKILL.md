@@ -1,6 +1,6 @@
 ---
 name: lexidraft-ai
-description: Ingest PDFs and images with PaddleOCR, chunk and index text in ChromaDB, retrieve evidence with optional per-document filtering, generate structured Gemini summaries, and learn style preferences from user edits.
+description: End-to-end document OCR, ChromaDB RAG retrieval, and grounded Gemini summarization workflow for developers and legal/operations teams. Extracts text from PDFs and images with PaddleOCR, supports per-document filtering, generates structured JSON summaries, and learns formatting preferences from user edits.
 ---
 
 # LexiDraft AI
